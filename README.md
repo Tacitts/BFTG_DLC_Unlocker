@@ -19,12 +19,29 @@ If it isn't found, pick one:
 Output: bin\DlcUnlocker.dll
 
 ## Install (end user — no SDK needed)
-Copy bin\DlcUnlocker.dll to:
-    <GameDir>\BepInEx\plugins\DlcUnlocker\DlcUnlocker.dll
 
-Launch the game offline. Check BepInEx\LogOutput.log for:
-    DlcUnlocker loaded. Patched N method(s).
+1. Download the latest DlcUnlocker release and keep it aside for a later step.
 
-## Notes
-- Offline only. Do not use in online lobbies.
-- Back up your save file before testing.
+2. Download BepInEx 6 IL2CPP for your operating system.
+   BepInEx is a mod loader for Unity games and is required for this mod.
+
+   Windows: https://builds.bepinex.dev/projects/bepinex_be
+            (look for a file named BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.*.zip)
+
+   Linux:   the same bleeding-edge page, but you will need to build or
+            obtain the IL2CPP Linux package separately — this mod was
+            tested on Windows.
+
+3. Extract the BepInEx zip into the game's install directory.
+   This is usually:
+     Windows: C:\Program Files (x86)\Steam\steamapps\common\Power Rangers Battle for the Grid
+     Linux:   ~/.steam/steam/steamapps/common/Power Rangers Battle for the Grid
+
+4. Run the game once and then close it. This lets BepInEx generate its
+   folders and LogOutput.log, and confirms the loader itself is working.
+
+5. Copy DlcUnlocker.dll to:
+     <GameDir>\BepInEx\plugins\DlcUnlocker\DlcUnlocker.dll
+
+6. Launch the game offline and check <GameDir>\BepInEx\LogOutput.log for:
+     "DlcUnlocker loaded. Patched N method(s)."
