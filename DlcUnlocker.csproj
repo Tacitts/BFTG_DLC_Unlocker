@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>DlcUnlocker</AssemblyName>
+    <RootNamespace>DlcUnlocker</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin\</OutputPath>
+    <NoWarn>NETSDK1138;CS1701;CS1702</NoWarn>
+  </PropertyGroup>
+
+  <!-- Resolution order: -p:GameDir > BFTG_DIR env > game.txt > auto-detect -->
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == '' and '$(BFTG_DIR)' != ''">$(BFTG_DIR)</GameDir>
+
+    <_GameDirFile>$(MSBuildThisFileDirectory)game.txt</_GameDirFile>
+    <GameDir Condition="'$(GameDir)' == '' and Exists('$(_GameDirFile)')">$([System.IO.File]::ReadAllText('$(_GameDirFile)').Trim())</GameDir>
+
+    <_PF86>$([System.Environment]::GetEnvironmentVariable('ProgramFiles(x86)'))</_PF86>
+    <_C1>$(_PF86)\Steam\steamapps\common\Power Rangers Battle for the Grid</_C1>
+    <_C2>$(ProgramFiles)\Steam\steamapps\common\Power Rangers Battle for the Grid</_C2>
+    <_C3>D:\SteamLibrary\steamapps\common\Power Rangers Battle for the Grid</_C3>
+    <_C4>E:\SteamLibrary\steamapps\common\Power Rangers Battle for the Grid</_C4>
+    <_C5>F:\SteamLibrary\steamapps\common\Power Rangers Battle for the Grid</_C5>
+
+    <GameDir Condition="'$(GameDir)' == '' and Exists('$(_C1)\BepInEx\core\BepInEx.Core.dll')">$(_C1)</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' and Exists('$(_C2)\BepInEx\core\BepInEx.Core.dll')">$(_C2)</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' and Exists('$(_C3)\BepInEx\core\BepInEx.Core.dll')">$(_C3)</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' and Exists('$(_C4)\BepInEx\core\BepInEx.Core.dll')">$(_C4)</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' and Exists('$(_C5)\BepInEx\core\BepInEx.Core.dll')">$(_C5)</GameDir>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx.Core">
+      <HintPath>$(BepInExCore)\BepInEx.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP">
+      <HintPath>$(BepInExCore)\BepInEx.Unity.IL2CPP.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(BepInExCore)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppInterop.Runtime">
+      <HintPath>$(BepInExCore)\Il2CppInterop.Runtime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="ValidateGameDir" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(GameDir)' == ''"
+           Text="GameDir not resolved. Options: (1) dotnet build -p:GameDir=&quot;...&quot;  (2) set BFTG_DIR env var  (3) copy game.txt.example to game.txt with your path  (4) install game in a standard Steam library." />
+    <Error Condition="!Exists('$(BepInExCore)\BepInEx.Core.dll')"
+           Text="BepInEx.Core.dll not found in '$(BepInExCore)'. GameDir='$(GameDir)'. Make sure BepInEx 6 is installed in the game folder." />
+  </Target>
+</Project>
