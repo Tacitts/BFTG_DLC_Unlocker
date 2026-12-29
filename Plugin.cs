@@ -9,21 +9,20 @@ using HarmonyLib;
 
 namespace DlcUnlocker
 {
-    [BepInPlugin("com.you.bftg.dlcunlocker", "DlcUnlocker", "1.0.0")]
+    [BepInPlugin("com.you.bftg.dlcunlocker", "DlcUnlocker", "1.0.3")]
     public class Plugin : BasePlugin
     {
         private static readonly string[] TargetMethods =
         {
             "BIsDlcInstalled",
-            "BIsSubscribedApp",
-            "BIsSubscribed"
+            "BIsSubscribedApp"
         };
 
         public override void Load()
         {
             var harmony = new Harmony("com.you.bftg.dlcunlocker");
-            var prefix = new HarmonyMethod(typeof(Plugin).GetMethod(
-                nameof(ReturnTruePrefix),
+            var postfix = new HarmonyMethod(typeof(Plugin).GetMethod(
+                nameof(ForceTruePostfix),
                 BindingFlags.Static | BindingFlags.NonPublic));
 
             int patched = 0;
@@ -68,7 +67,7 @@ namespace DlcUnlocker
 
                         try
                         {
-                            harmony.Patch(method, prefix: prefix);
+                            harmony.Patch(method, postfix: postfix);
                             patched++;
                             Log.LogInfo($"Patched {type.FullName}.{method.Name}");
                         }
@@ -83,50 +82,45 @@ namespace DlcUnlocker
             Log.LogInfo($"DlcUnlocker loaded. Patched {patched} method(s).");
         }
 
-        private static bool ReturnTruePrefix(ref bool __result)
+        [HarmonyPriority(Priority.Last)]
+        private static void ForceTruePostfix(ref bool __result)
         {
             __result = true;
-            return false;
         }
 
         private static IEnumerable<Assembly> GetCandidateAssemblies()
         {
             var seen = new HashSet<string>();
 
+            // 1. Already-loaded assemblies
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
             {
                 if (asm != null && seen.Add(asm.FullName))
                     yield return asm;
             }
 
+            // 2. Only Steam-related interop assemblies.
+            //    This loads Facepunch.Steamworks.Win64.dll (needed to find
+            //    BIsDlcInstalled) but skips UnityEngine.* DLLs such as
+            //    UnityEngine.UIElementsModule.dll, which would crash
+            //    GrimbaHack's UniverseLib.
             var interopDir = Path.Combine(Paths.BepInExRootPath, "interop");
             if (!Directory.Exists(interopDir))
                 yield break;
 
-            var preferred = new[]
-            {
-                "Assembly-CSharp",
-                "Assembly-CSharp-firstpass",
-                "Steamworks.NET",
-                "com.rlabrecque.steamworks.net"
-            };
-
-            foreach (var name in preferred)
-            {
-                var path = Path.Combine(interopDir, name + ".dll");
-                if (!File.Exists(path)) continue;
-
-                Assembly asm = null;
-                try { asm = Assembly.Load(name); } catch { }
-                if (asm != null && seen.Add(asm.FullName))
-                    yield return asm;
-            }
-
             foreach (var dll in Directory.GetFiles(interopDir, "*.dll"))
             {
-                var name = Path.GetFileNameWithoutExtension(dll);
+                var fileName = Path.GetFileNameWithoutExtension(dll);
+                if (fileName.IndexOf("steam", StringComparison.OrdinalIgnoreCase) < 0)
+                    continue;
+
                 Assembly asm = null;
-                try { asm = Assembly.Load(name); } catch { }
+                try { asm = Assembly.Load(fileName); } catch { }
+                if (asm == null)
+                {
+                    try { asm = Assembly.LoadFrom(dll); } catch { }
+                }
+
                 if (asm != null && seen.Add(asm.FullName))
                     yield return asm;
             }
