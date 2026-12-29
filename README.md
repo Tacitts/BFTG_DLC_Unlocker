@@ -21,8 +21,8 @@ Output: bin\DlcUnlocker.dll
 ## Install (end user — no SDK needed)
 
 1. Download the latest DlcUnlocker release and keep it aside for a later step.
-
-2. Download BepInEx 6 IL2CPP for your operating system.
+(SKIP STEP 2 and 3 IF YOU HAVE THIS FROM GRIMBAHACK)
+2.  Download BepInEx 6 IL2CPP for your operating system. 
    BepInEx is a mod loader for Unity games and is required for this mod.
 
    Windows: https://builds.bepinex.dev/projects/bepinex_be
