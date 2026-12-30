@@ -40,10 +40,7 @@ variant of BepInEx 6.
    Linux:   ~/.steam/steam/steamapps/common/Power Rangers Battle for the Grid
    ```
 
-4. Launch the game once, then close it. This lets BepInEx generate its
-   folders and `LogOutput.log`, and confirms the loader itself is working.
-
-5. Copy `DlcUnlocker.dll` to:
+4. Copy `DlcUnlocker.dll` to:
 
    ```text
    <GameDir>\BepInEx\plugins\DlcUnlocker\DlcUnlocker.dll
@@ -51,7 +48,7 @@ variant of BepInEx 6.
 
    Create the `DlcUnlocker` folder if it doesn't exist.
 
-6. Launch the game offline and check `<GameDir>\BepInEx\LogOutput.log` for:
+5. Launch the game offline and check `<GameDir>\BepInEx\LogOutput.log` for:
 
    ```text
    DlcUnlocker loaded. Patched N method(s).
